@@ -15,6 +15,7 @@ import {
   Settings,
   ExternalLink,
   BarChart2,
+  Newspaper,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,11 @@ const navItems = [
     label: "FAQs",
     href: "/admin/faqs",
     icon: HelpCircle,
+  },
+  {
+    label: "Blog",
+    href: "/admin/blog",
+    icon: Newspaper,
   },
   {
     label: "Inquiries",

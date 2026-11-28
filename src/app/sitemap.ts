@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { getDb } from "@/lib/db";
 import { inflatables } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { getLivePosts, isBlogPublic } from "@/lib/blog-server";
 
 export const revalidate = 0;
 
@@ -61,5 +62,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // If DB is unavailable, return static pages only
   }
 
-  return [...staticPages, ...inflatablePages];
+  // Blog pages, only once the blog has been switched on in Settings
+  let blogPages: MetadataRoute.Sitemap = [];
+  try {
+    if (await isBlogPublic()) {
+      const posts = await getLivePosts();
+      blogPages = [
+        {
+          url: `${baseUrl}/blog`,
+          lastModified: posts[0]?.publishAt || new Date(),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        },
+        ...posts.map((post) => ({
+          url: `${baseUrl}/blog/${post.slug}`,
+          lastModified: post.updatedAt || post.publishAt || new Date(),
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        })),
+      ];
+    }
+  } catch {
+    // If DB is unavailable, leave the blog out
+  }
+
+  return [...staticPages, ...inflatablePages, ...blogPages];
 }

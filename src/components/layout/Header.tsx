@@ -18,7 +18,14 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Header() {
+interface HeaderProps {
+  showBlog?: boolean;
+}
+
+export function Header({ showBlog = false }: HeaderProps) {
+  const links = showBlog
+    ? [...navLinks.slice(0, -1), { href: "/blog", label: "Blog" }, ...navLinks.slice(-1)]
+    : navLinks;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -59,7 +66,7 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -132,7 +139,7 @@ export function Header() {
                   {/* Mobile Nav Links */}
                   <nav className="flex-1 p-6">
                     <div className="space-y-2">
-                      {navLinks.map((link, index) => (
+                      {links.map((link, index) => (
                         <motion.div
                           key={link.href}
                           initial={{ opacity: 0, x: 20 }}

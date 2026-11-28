@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 interface SettingsFormProps {
   settings: Record<string, string>;
@@ -30,6 +31,7 @@ export function SettingsForm({ settings }: SettingsFormProps) {
     meta_title: settings.meta_title || "",
     meta_description: settings.meta_description || "",
     referral_sources: settings.referral_sources || "",
+    blog_enabled: settings.blog_enabled === "true" ? "true" : "false",
   });
 
   const handleChange = (
@@ -294,6 +296,29 @@ export function SettingsForm({ settings }: SettingsFormProps) {
             Leave blank to use the built-in default. Recommended length:
             150-160 characters.
           </p>
+        </div>
+      </div>
+
+      {/* Blog */}
+      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+        <h2 className="text-lg font-semibold text-slate-900">Blog</h2>
+
+        <div className="flex items-center justify-between gap-6">
+          <div>
+            <Label htmlFor="blog_enabled">Show the blog on the website</Label>
+            <p className="text-sm text-slate-500 mt-1">
+              Adds Blog to the menu and footer, opens /blog to the public, and
+              lists live posts in the sitemap. While off, only preview links and
+              logged-in admins can see posts.
+            </p>
+          </div>
+          <Switch
+            id="blog_enabled"
+            checked={formData.blog_enabled === "true"}
+            onCheckedChange={(checked) =>
+              setFormData((prev) => ({ ...prev, blog_enabled: checked ? "true" : "false" }))
+            }
+          />
         </div>
       </div>
 

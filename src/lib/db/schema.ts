@@ -8,6 +8,7 @@ import {
   timestamp,
   date,
   jsonb,
+  index,
 } from "drizzle-orm/pg-core";
 
 // Inflatables table
@@ -195,6 +196,57 @@ export const emailLogs = pgTable("email_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Blog posts: monthly "Jumpy of the Month" features, season recaps and guides.
+// A post is public only when status is 'published' AND publish_at has passed,
+// so posts can be written ahead and go live on their own.
+export interface BlogImage {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface BlogFaq {
+  question: string;
+  answer: string;
+}
+
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 255 }).unique().notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  postType: varchar("post_type", { length: 50 }).notNull().default("jumpy-of-the-month"),
+
+  // Short, direct answer shown at the top of the post ("quick answer" for
+  // answer engines); also the default meta description.
+  summary: text("summary"),
+  content: text("content").notNull().default(""), // Markdown
+  seasonalTip: text("seasonal_tip"),
+
+  coverImageUrl: text("cover_image_url"),
+  coverImageAlt: varchar("cover_image_alt", { length: 255 }),
+  gallery: jsonb("gallery").$type<BlogImage[]>().default([]),
+  faqs: jsonb("faqs").$type<BlogFaq[]>().default([]),
+
+  featuredInflatableId: integer("featured_inflatable_id").references(
+    () => inflatables.id,
+    { onDelete: "set null" }
+  ),
+  authorName: varchar("author_name", { length: 255 }),
+
+  metaTitle: varchar("meta_title", { length: 255 }),
+  metaDescription: text("meta_description"),
+
+  status: varchar("status", { length: 20 }).notNull().default("draft"), // 'draft' | 'published'
+  publishAt: timestamp("publish_at", { withTimezone: true }),
+  // Secret for the shareable /blog/preview/<token> link.
+  previewToken: varchar("preview_token", { length: 64 }).unique().notNull(),
+
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("blog_posts_status_publish_at_idx").on(table.status, table.publishAt),
+]);
+
 // Type exports for use in the application
 export type Inflatable = typeof inflatables.$inferSelect;
 export type NewInflatable = typeof inflatables.$inferInsert;
@@ -222,3 +274,6 @@ export type NewAdminUser = typeof adminUsers.$inferInsert;
 
 export type EmailLog = typeof emailLogs.$inferSelect;
 export type NewEmailLog = typeof emailLogs.$inferInsert;
+
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type NewBlogPost = typeof blogPosts.$inferInsert;

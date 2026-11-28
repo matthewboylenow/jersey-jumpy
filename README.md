@@ -65,6 +65,31 @@ npm run db:seed
 npm run build
 ```
 
+## Blog ("Jumpy of the Month")
+
+Posts are managed at `/admin/blog` and live at `/blog/<slug>`.
+
+- **Hidden until launch.** Nothing is public until "Show the blog on the website" is
+  switched on in Admin > Settings. While it's off, `/blog` returns 404 for visitors
+  (logged-in admins can still see it), and the blog is left out of the menu, footer,
+  sitemap, RSS feed and `/api/content/blog`.
+- **Scheduling.** A post is live when its status is Published and its publish time
+  (entered in New Jersey time) has passed. Set a future time and it goes live on its
+  own; no cron job is needed because the pages query `publish_at <= now()`.
+- **Preview links.** Every post has a secret `/blog/preview/<token>` link that works
+  for drafts, scheduled posts and while the blog is hidden. It's marked noindex and can
+  be regenerated from the editor, which kills the old link.
+- **SEO/AEO.** Each post outputs BlogPosting, BreadcrumbList and FAQPage JSON-LD, Open
+  Graph and Twitter tags, and a canonical URL. The "short version" summary and the
+  featured jumpy's "at a glance" facts sit at the top, where answer engines look.
+- **API.** `GET/POST /api/admin/blog` and `GET/PUT/DELETE /api/admin/blog/:id`
+  (PUT takes any subset of fields), plus `POST /api/admin/blog/:id/preview-token`. The
+  input schema lives in `src/lib/blog-server.ts`.
+- **Setup.** Run `npm run db:migrate-blog` once per database to create `blog_posts`.
+
+Before launch: switch the blog on in Settings, and add the blog to `public/llms.txt`
+and `public/llms-full.txt` (e.g. a link to `https://jerseyjumpy.com/api/content/blog`).
+
 ## Project Structure
 
 ```
