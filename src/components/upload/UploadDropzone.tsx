@@ -6,9 +6,9 @@ import { CheckCircle2, CloudUpload, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { ACCEPTED_MEDIA_TYPES, validateFile } from "@/lib/upload-rules";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
-const MAX_BYTES = 200 * 1024 * 1024;
+const ACCEPT = ACCEPTED_MEDIA_TYPES.join(",");
 
 interface UploadDropzoneProps {
   token: string;
@@ -82,12 +82,9 @@ export function UploadDropzone({ token, prefix, expiresAt }: UploadDropzoneProps
         });
         return;
       }
-      if (!ACCEPT.split(",").includes(file.type)) {
-        update(id, { status: "error", error: "Only photos (JPEG, PNG, WebP, GIF) and videos (MP4, MOV, WebM)." });
-        return;
-      }
-      if (file.size > MAX_BYTES) {
-        update(id, { status: "error", error: "Files must be under 200 MB." });
+      const validation = validateFile(file, "media");
+      if (!validation.valid) {
+        update(id, { status: "error", error: validation.error });
         return;
       }
 

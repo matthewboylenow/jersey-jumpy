@@ -10,7 +10,8 @@ import {
   ImageIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/blob";
+import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/upload-rules";
+import { uploadMediaFile } from "@/lib/upload-client";
 
 interface GalleryManagerProps {
   value: string[];
@@ -52,22 +53,8 @@ export function GalleryManager({
 
       try {
         for (const file of filesToUpload) {
-          const formData = new FormData();
-          formData.append("file", file);
-          formData.append("type", "image");
-
-          const response = await fetch("/api/admin/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || "Upload failed");
-          }
-
-          newUrls.push(data.url);
+          // Straight from the browser to storage (no 4.5 MB limit).
+          newUrls.push(await uploadMediaFile(file, "image"));
         }
 
         onChange([...value, ...newUrls]);

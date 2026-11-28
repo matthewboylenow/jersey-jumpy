@@ -6,13 +6,13 @@ import { put } from "@vercel/blob";
 import { getDb } from "@/lib/db";
 import { blogMedia, uploadSessions } from "@/lib/db/schema";
 import { isBlobUrl } from "@/lib/blog";
+import { ACCEPTED_MEDIA_TYPES, MAX_IMAGE_SIZE, MAX_VIDEO_SIZE } from "@/lib/upload-rules";
 
 // Server-only: photo/video intake for blog posts.
 
-export const UPLOAD_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-export const UPLOAD_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-export const UPLOAD_TYPES = [...UPLOAD_IMAGE_TYPES, ...UPLOAD_VIDEO_TYPES];
-export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024; // videos straight off a phone
+// Upload links use the same rules as the admin (lib/upload-rules.ts).
+export const UPLOAD_TYPES = ACCEPTED_MEDIA_TYPES;
+export const MAX_UPLOAD_BYTES = Math.max(MAX_IMAGE_SIZE, MAX_VIDEO_SIZE);
 const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 
 export function uploadPrefix(sessionId: number): string {

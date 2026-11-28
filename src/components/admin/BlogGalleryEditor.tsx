@@ -5,7 +5,8 @@ import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ACCEPTED_IMAGE_TYPES } from "@/lib/blob";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/upload-rules";
+import { uploadMediaFile } from "@/lib/upload-client";
 import type { BlogImage } from "@/lib/db/schema";
 
 interface BlogGalleryEditorProps {
@@ -26,13 +27,10 @@ export function BlogGalleryEditor({ value, onChange }: BlogGalleryEditorProps) {
     const added: BlogImage[] = [];
     try {
       for (const file of Array.from(files)) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("type", "image");
-        const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `Could not upload ${file.name}`);
-        added.push({ url: data.url, alt: "", caption: "" });
+        const url = await uploadMediaFile(file, "image").catch((err: Error) => {
+          throw new Error(`${file.name}: ${err.message}`);
+        });
+        added.push({ url, alt: "", caption: "" });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");

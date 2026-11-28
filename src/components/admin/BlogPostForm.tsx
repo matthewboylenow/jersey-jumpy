@@ -21,7 +21,8 @@ import { MediaUpload } from "@/components/admin/MediaUpload";
 import { BlogGalleryEditor } from "@/components/admin/BlogGalleryEditor";
 import { BlogPreviewLink } from "@/components/admin/BlogPreviewLink";
 import { BlogMarkdown, type InlineInflatable } from "@/components/blog/BlogMarkdown";
-import { ACCEPTED_IMAGE_TYPES } from "@/lib/blob";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/upload-rules";
+import { uploadMediaFile } from "@/lib/upload-client";
 import {
   POST_TYPES,
   dateToZonedInput,
@@ -139,14 +140,8 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
     setInsertingImage(true);
     setError(null);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("type", "image");
-      const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Upload failed");
-
-      const markdown = `\n\n![Describe the photo](${data.url})\n\n`;
+      const url = await uploadMediaFile(file, "image");
+      const markdown = `\n\n![Describe the photo](${url})\n\n`;
       const textarea = contentRef.current;
       const current = getValues("content");
       const at = textarea ? textarea.selectionStart : current.length;

@@ -118,6 +118,15 @@ validate and schedule posts, and handle photos.
 - **Setup:** run `npm run db:migrate-mcp` once per database. Uploads need
   `BLOB_READ_WRITE_TOKEN`, which Vercel already provides.
 
+### Uploads
+
+Every upload (admin forms, blog editor, upload links) is a Vercel Blob **client
+upload**: the browser sends the file straight to storage and our server only issues a
+short-lived token (`/api/admin/upload/token` for signed-in admins,
+`/api/uploads/<token>` for upload links). That avoids Vercel's 4.5 MB request limit.
+Limits are in `src/lib/upload-rules.ts` (photos 25 MB, videos 200 MB); files over 8 MB
+upload in parallel chunks.
+
 ## Project Structure
 
 ```
