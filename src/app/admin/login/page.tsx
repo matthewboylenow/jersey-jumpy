@@ -35,7 +35,11 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/admin");
+      // Return to where sign-in was requested (e.g. the Claude connector's
+      // approval screen). Same-site paths only, so this can't be an open redirect.
+      const next = new URLSearchParams(window.location.search).get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+      router.push(safeNext ?? "/admin");
       router.refresh();
     } catch {
       setError("An error occurred. Please try again.");

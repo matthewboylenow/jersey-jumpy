@@ -1,11 +1,13 @@
 import { randomBytes } from "crypto";
-import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lte, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { blogPosts, inflatables } from "@/lib/db/schema";
 import type { BlogPost, NewBlogPost } from "@/lib/db/schema";
 import { getSettings } from "@/lib/settings";
 import { POST_STATUSES, POST_TYPES, isBlogEnabled } from "@/lib/blog";
+import { findDirectives } from "@/lib/blog-directives";
+import type { InlineInflatable } from "@/components/blog/BlogMarkdown";
 
 // Server-only blog queries and input validation.
 
@@ -60,6 +62,33 @@ export async function getInflatableById(id: number | null) {
     .where(eq(inflatables.id, id))
     .limit(1);
   return rows[0] ?? null;
+}
+
+/** Inflatables a post body embeds with ::inflatable{slug="…"}, keyed by slug. */
+export async function getInlineInflatables(
+  content: string
+): Promise<Record<string, InlineInflatable>> {
+  const slugs = [
+    ...new Set(
+      findDirectives(content)
+        .filter((d) => d.name === "inflatable" && d.attrs.slug)
+        .map((d) => d.attrs.slug)
+    ),
+  ];
+  if (slugs.length === 0) return {};
+  const db = getDb();
+  const rows = await db
+    .select({
+      slug: inflatables.slug,
+      name: inflatables.name,
+      subtitle: inflatables.subtitle,
+      mainImageUrl: inflatables.mainImageUrl,
+      price: inflatables.price,
+      spaceRequired: inflatables.spaceRequired,
+    })
+    .from(inflatables)
+    .where(and(inArray(inflatables.slug, slugs), eq(inflatables.isActive, true)));
+  return Object.fromEntries(rows.map((r) => [r.slug, r]));
 }
 
 export function generatePreviewToken(): string {

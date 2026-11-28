@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/utils";
 import { getInflatableCategories } from "@/lib/categories";
 import { getLivePosts, isBlogPublic } from "@/lib/blog-server";
 import { POST_TYPE_LABELS, formatPostDate, getPostUrl } from "@/lib/blog";
+import { directivesToMarkdown } from "@/lib/blog-directives";
 
 interface PackageItem {
   quantity: number;
@@ -183,7 +184,9 @@ async function getBlogMarkdown(): Promise<string | null> {
     md += `- **URL:** ${getPostUrl(post.slug)}\n\n`;
     if (post.summary) md += `${post.summary}\n\n`;
     // Push the post's own headings down a level so they nest under its title.
-    if (post.content) md += `${post.content.trim().replace(/^(#{1,5}) /gm, "#$1 ")}\n\n`;
+    if (post.content) {
+      md += `${directivesToMarkdown(post.content).replace(/^(#{1,5}) /gm, "#$1 ")}\n\n`;
+    }
     if (post.seasonalTip) md += `**Tip:** ${post.seasonalTip}\n\n`;
     for (const faq of post.faqs ?? []) {
       md += `**Q: ${faq.question}**\n${faq.answer}\n\n`;

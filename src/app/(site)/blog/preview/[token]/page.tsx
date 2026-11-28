@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getInflatableById, getPostByPreviewToken } from "@/lib/blog-server";
+import { getInflatableById, getInlineInflatables, getPostByPreviewToken } from "@/lib/blog-server";
 import { BlogPostView } from "@/components/blog/BlogPostView";
 
 // Shareable preview of any post (draft, scheduled or live) for whoever has the
@@ -29,7 +29,17 @@ export default async function BlogPreviewPage({ params }: PageProps) {
     notFound();
   }
 
-  const inflatable = await getInflatableById(post.featuredInflatableId);
+  const [inflatable, inlineInflatables] = await Promise.all([
+    getInflatableById(post.featuredInflatableId),
+    getInlineInflatables(post.content),
+  ]);
 
-  return <BlogPostView post={post} inflatable={inflatable} isPreview />;
+  return (
+    <BlogPostView
+      post={post}
+      inflatable={inflatable}
+      inlineInflatables={inlineInflatables}
+      isPreview
+    />
+  );
 }

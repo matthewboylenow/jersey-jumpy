@@ -19,7 +19,7 @@ import {
 } from "@/lib/blog";
 import { BlogPostJsonLd } from "@/components/seo/BlogPostJsonLd";
 import { FloatingBlobs } from "@/components/decorative/FloatingBlobs";
-import { BlogMarkdown } from "./BlogMarkdown";
+import { BlogMarkdown, type InlineInflatable } from "./BlogMarkdown";
 import { BlogPostCard } from "./BlogPostCard";
 import { PostTypeBadge } from "./PostTypeBadge";
 
@@ -27,6 +27,8 @@ interface BlogPostViewProps {
   post: BlogPost;
   inflatable: Inflatable | null;
   morePosts?: BlogPost[];
+  /** Inflatables embedded in the body with ::inflatable, keyed by slug. */
+  inlineInflatables?: Record<string, InlineInflatable>;
   /** Rendered from a preview link rather than the public URL. */
   isPreview?: boolean;
 }
@@ -135,6 +137,7 @@ export function BlogPostView({
   post,
   inflatable,
   morePosts = [],
+  inlineInflatables,
   isPreview = false,
 }: BlogPostViewProps) {
   const gallery = post.gallery ?? [];
@@ -244,7 +247,7 @@ export function BlogPostView({
             {inflatable && <AtAGlance inflatable={inflatable} />}
 
             <div>
-              <BlogMarkdown content={post.content} />
+              <BlogMarkdown content={post.content} inflatables={inlineInflatables} />
             </div>
 
             {post.seasonalTip && (

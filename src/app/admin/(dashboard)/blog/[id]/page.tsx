@@ -25,7 +25,15 @@ export default async function EditBlogPostPage({ params }: PageProps) {
           .limit(1)
           .then((rows) => rows[0] ?? null),
     db
-      .select({ id: inflatables.id, name: inflatables.name })
+      .select({
+        id: inflatables.id,
+        name: inflatables.name,
+        slug: inflatables.slug,
+        subtitle: inflatables.subtitle,
+        mainImageUrl: inflatables.mainImageUrl,
+        price: inflatables.price,
+        spaceRequired: inflatables.spaceRequired,
+      })
       .from(inflatables)
       .where(eq(inflatables.isActive, true))
       .orderBy(asc(inflatables.name)),

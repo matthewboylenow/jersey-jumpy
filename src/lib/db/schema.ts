@@ -247,6 +247,74 @@ export const blogPosts = pgTable("blog_posts", {
   index("blog_posts_status_publish_at_idx").on(table.status, table.publishAt),
 ]);
 
+// Shareable photo-upload links (/upload/<token>): Joe or an admin drops party
+// photos there and they land in the media library for blog posts.
+export const uploadSessions = pgTable("upload_sessions", {
+  id: serial("id").primaryKey(),
+  token: varchar("token", { length: 64 }).unique().notNull(),
+  label: varchar("label", { length: 255 }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+// Photos and videos available to blog posts (uploaded via a link or imported
+// from a URL). Dimensions help pick layouts (portrait vs landscape).
+export const blogMedia = pgTable("blog_media", {
+  id: serial("id").primaryKey(),
+  url: text("url").unique().notNull(),
+  pathname: text("pathname").notNull(),
+  contentType: varchar("content_type", { length: 100 }),
+  size: integer("size"),
+  width: integer("width"),
+  height: integer("height"),
+  originalName: varchar("original_name", { length: 255 }),
+  note: text("note"), // uploader's note, e.g. "Communion party in Edison"
+  source: varchar("source", { length: 20 }).notNull().default("upload-link"), // 'upload-link' | 'url-import'
+  uploadSessionId: integer("upload_session_id").references(() => uploadSessions.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+// OAuth 2.1 for the Claude connector (MCP). Clients register themselves;
+// an admin approves access by signing in. Only hashes of codes and tokens
+// are stored.
+export const oauthClients = pgTable("oauth_clients", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  name: varchar("name", { length: 255 }),
+  redirectUris: text("redirect_uris").array().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+export const oauthCodes = pgTable("oauth_codes", {
+  codeHash: varchar("code_hash", { length: 64 }).primaryKey(),
+  clientId: varchar("client_id", { length: 64 })
+    .notNull()
+    .references(() => oauthClients.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull(),
+  redirectUri: text("redirect_uri").notNull(),
+  codeChallenge: varchar("code_challenge", { length: 128 }).notNull(),
+  scope: varchar("scope", { length: 255 }),
+  resource: text("resource"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const oauthTokens = pgTable("oauth_tokens", {
+  id: serial("id").primaryKey(),
+  accessTokenHash: varchar("access_token_hash", { length: 64 }).unique().notNull(),
+  refreshTokenHash: varchar("refresh_token_hash", { length: 64 }).unique(),
+  clientId: varchar("client_id", { length: 64 })
+    .notNull()
+    .references(() => oauthClients.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull(),
+  scope: varchar("scope", { length: 255 }),
+  accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }).notNull(),
+  refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
 // Type exports for use in the application
 export type Inflatable = typeof inflatables.$inferSelect;
 export type NewInflatable = typeof inflatables.$inferInsert;
@@ -277,3 +345,8 @@ export type NewEmailLog = typeof emailLogs.$inferInsert;
 
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type NewBlogPost = typeof blogPosts.$inferInsert;
+
+export type UploadSession = typeof uploadSessions.$inferSelect;
+export type BlogMediaItem = typeof blogMedia.$inferSelect;
+export type OAuthClient = typeof oauthClients.$inferSelect;
+export type OAuthToken = typeof oauthTokens.$inferSelect;

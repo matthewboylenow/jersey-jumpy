@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import {
   getInflatableById,
+  getInlineInflatables,
   getLivePostBySlug,
   getLivePosts,
   isBlogPublic,
@@ -66,10 +67,18 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const [inflatable, morePosts] = await Promise.all([
+  const [inflatable, morePosts, inlineInflatables] = await Promise.all([
     getInflatableById(post.featuredInflatableId),
     getLivePosts({ limit: 3, excludeId: post.id }),
+    getInlineInflatables(post.content),
   ]);
 
-  return <BlogPostView post={post} inflatable={inflatable} morePosts={morePosts} />;
+  return (
+    <BlogPostView
+      post={post}
+      inflatable={inflatable}
+      morePosts={morePosts}
+      inlineInflatables={inlineInflatables}
+    />
+  );
 }

@@ -1,4 +1,5 @@
 import type { BlogPost } from "@/lib/db/schema";
+import { directivesToMarkdown } from "@/lib/blog-directives";
 
 // Pure blog helpers, safe to import from client components (no DB access).
 
@@ -91,7 +92,7 @@ export function readingTimeMinutes(markdown: string): number {
 
 // Strip markdown syntax so it can be used in meta descriptions and feeds.
 export function markdownToPlainText(markdown: string): string {
-  return markdown
+  return directivesToMarkdown(markdown)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
@@ -121,6 +122,34 @@ export function getPostDescription(
 
 export function getPostUrl(slug: string): string {
   return `${BLOG_URL}/${slug}`;
+}
+
+// --- Images in post bodies ---
+
+const BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
+const OPTIMIZED_WIDTHS = [640, 828, 1080, 1200, 1920];
+
+export function isBlobUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(BLOB_HOST_SUFFIX);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * src/srcSet for a body image. Photos in the site's Blob store go through
+ * Next's image optimizer (resized, modern formats) without needing their
+ * dimensions up front; anything else is used as-is.
+ */
+export function optimizedImage(url: string): { src: string; srcSet?: string } {
+  if (!isBlobUrl(url)) return { src: url };
+  const at = (w: number) => `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75`;
+  return {
+    src: at(1080),
+    srcSet: OPTIMIZED_WIDTHS.map((w) => `${at(w)} ${w}w`).join(", "),
+  };
 }
 
 // --- Time zone conversion for the admin's datetime-local input ---

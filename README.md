@@ -90,6 +90,34 @@ Posts are managed at `/admin/blog` and live at `/blog/<slug>`.
 Before launch: switch the blog on in Settings, and add the blog to `public/llms.txt`
 and `public/llms-full.txt` (e.g. a link to `https://jerseyjumpy.com/api/content/blog`).
 
+### Layout blocks
+
+Post bodies are Markdown plus layout blocks: `::image` (size/align/caption),
+`:::gallery`, `:::split` (photo beside text), `:::callout`, `::inflatable`, `::video`
+and `::button`. Syntax lives in `src/lib/blog-directives.ts`, the full reference is in
+`src/lib/mcp/guide.ts`, and the admin editor has a cheat sheet under the Body field.
+
+### Claude connector (MCP)
+
+`https://jerseyjumpy.com/api/mcp` is a remote MCP server so Claude can write, lay out,
+validate and schedule posts, and handle photos.
+
+- **Connect:** in Claude, Settings > Connectors > Add custom connector, URL
+  `https://jerseyjumpy.com/api/mcp`. Claude opens a sign-in page; log in with an admin
+  account and click Allow. Disconnect any time under Admin > Settings > Claude connections.
+- **Auth:** OAuth 2.1 with dynamic client registration and PKCE (`src/lib/oauth.ts`,
+  `/.well-known/*`, `/api/oauth/*`, `/oauth/authorize`). Tokens are stored hashed; access
+  tokens last an hour and refresh tokens rotate.
+- **Photos:** `create_upload_link` makes a `/upload/<token>` page (works on phones,
+  uploads straight to Vercel Blob, up to 200 MB per file). Claude can then see the photos
+  via `list_media`/`view_media`, or pull public links in with `import_media_from_url`.
+- **Tools:** guide, inflatables, list/get/create/update posts, word-exact `edit_post_text`,
+  `validate_post` (SEO/AEO + layout + broken-image checks), `schedule_post` (refuses
+  while there are errors), preview links, delete drafts, and the media tools above. Posts
+  are always created as drafts.
+- **Setup:** run `npm run db:migrate-mcp` once per database. Uploads need
+  `BLOB_READ_WRITE_TOKEN`, which Vercel already provides.
+
 ## Project Structure
 
 ```

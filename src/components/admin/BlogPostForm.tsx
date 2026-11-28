@@ -20,7 +20,7 @@ import {
 import { MediaUpload } from "@/components/admin/MediaUpload";
 import { BlogGalleryEditor } from "@/components/admin/BlogGalleryEditor";
 import { BlogPreviewLink } from "@/components/admin/BlogPreviewLink";
-import { BlogMarkdown } from "@/components/blog/BlogMarkdown";
+import { BlogMarkdown, type InlineInflatable } from "@/components/blog/BlogMarkdown";
 import { ACCEPTED_IMAGE_TYPES } from "@/lib/blob";
 import {
   POST_TYPES,
@@ -55,8 +55,19 @@ interface FormValues {
 
 interface BlogPostFormProps {
   post: BlogPost | null;
-  inflatables: { id: number; name: string }[];
+  inflatables: (InlineInflatable & { id: number })[];
 }
+
+const LAYOUT_SNIPPETS: { label: string; code: string }[] = [
+  { label: "Photo with caption (size: small, medium, wide, full)", code: '::image{src="PHOTO_URL" alt="What is in the photo" caption="Optional caption" size="wide"}' },
+  { label: "Photo beside the text (align: left or right)", code: '::image{src="PHOTO_URL" alt="…" align="right"}' },
+  { label: "Photo gallery (columns 2-4; aspect: original, square, landscape, portrait)", code: ':::gallery{columns=3 aspect="original"}\n![Alt text](PHOTO_URL "Caption")\n![Alt text](PHOTO_URL)\n:::' },
+  { label: "Photo and text side by side (side: left or right)", code: ':::split{src="PHOTO_URL" alt="…" side="left"}\n### Heading\nText that sits next to the photo.\n:::' },
+  { label: "Callout box (type: tip, info, warning, note)", code: ':::callout{type="tip" title="Book early"}\nCommunion weekends fill up by March.\n:::' },
+  { label: "Inflatable card", code: '::inflatable{slug="fire-n-ice"}' },
+  { label: "Video (uploaded file, YouTube or Vimeo link)", code: '::video{src="VIDEO_URL" caption="Optional caption"}' },
+  { label: "Button", code: '::button[Check your date]{href="/contact"}' },
+];
 
 function Counter({ value, max }: { value: string; max: number }) {
   const over = value.length > max;
@@ -99,6 +110,7 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
   });
 
   const faqFields = useFieldArray({ control, name: "faqs" });
+  const inflatablesBySlug = Object.fromEntries(inflatables.map((i) => [i.slug, i]));
   const values = watch();
 
   const publishAt = values.publishAtLocal ? zonedInputToDate(values.publishAtLocal) : null;
@@ -382,13 +394,31 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
             <TabsContent value="preview">
               <div className="min-h-[300px] rounded-md border border-slate-200 p-6">
                 {values.content.trim() ? (
-                  <BlogMarkdown content={values.content} />
+                  <BlogMarkdown content={values.content} inflatables={inflatablesBySlug} isEditorPreview />
                 ) : (
                   <p className="text-slate-400">Nothing to preview yet.</p>
                 )}
               </div>
             </TabsContent>
           </Tabs>
+          <details className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+            <summary className="cursor-pointer font-medium text-slate-700">
+              Layout options: galleries, photos beside text, callouts, buttons
+            </summary>
+            <div className="mt-3 space-y-3">
+              {LAYOUT_SNIPPETS.map((s) => (
+                <div key={s.label}>
+                  <p className="text-slate-600 mb-1">{s.label}</p>
+                  <pre className="whitespace-pre-wrap break-all rounded bg-white border border-slate-200 p-2 font-mono text-xs text-slate-800">
+                    {s.code}
+                  </pre>
+                </div>
+              ))}
+              <p className="text-slate-500">
+                Put each one on its own line. Lines starting with ::: open and close a block.
+              </p>
+            </div>
+          </details>
           <p className="text-sm text-slate-500">
             Use question-style headings where they fit (&quot;How much space does a
             water slide need?&quot;) and answer right below them.
