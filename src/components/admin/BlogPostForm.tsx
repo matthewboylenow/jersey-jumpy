@@ -125,7 +125,8 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
           ? `Live since ${formatPostDateTime(publishAt)}.`
           : "Goes live as soon as you save.";
 
-  const snippetTitle = values.metaTitle || values.title || "Post title";
+  // Mirrors the page metadata: a custom search title is used as written.
+  const snippetTitle = values.metaTitle || `${values.title || "Post title"} | Jersey Jumpy`;
   const snippetDescription = truncate(
     getPostDescription({
       metaDescription: values.metaDescription,
@@ -519,7 +520,7 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
             <Label htmlFor="metaTitle">Search title</Label>
             <span className="text-sm"><Counter value={values.metaTitle} max={60} /></span>
           </div>
-          <Input id="metaTitle" {...register("metaTitle")} placeholder="Defaults to the post title" />
+          <Input id="metaTitle" {...register("metaTitle")} placeholder='Defaults to the post title + " | Jersey Jumpy"' />
         </div>
 
         <div className="space-y-2">
@@ -539,7 +540,7 @@ export function BlogPostForm({ post, inflatables }: BlogPostFormProps) {
           <p className="text-xs text-slate-500 mb-2">Google preview</p>
           <p className="text-sm text-slate-600">jerseyjumpy.com › blog › {values.slug || "post-url"}</p>
           <p className="text-lg text-[#1a0dab] leading-snug">
-            {truncate(`${snippetTitle} | Jersey Jumpy`, 65)}
+            {truncate(snippetTitle, 65)}
           </p>
           <p className="text-sm text-slate-600">{snippetDescription}</p>
         </div>

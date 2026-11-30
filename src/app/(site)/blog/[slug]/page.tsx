@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : undefined;
 
   return {
-    title: post.metaTitle || post.title,
+    // A custom search title is used exactly as written; otherwise the site
+    // template adds " | Jersey Jumpy" to the post title.
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
     description,
     openGraph: {
       type: "article",

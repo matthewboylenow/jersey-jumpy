@@ -48,7 +48,7 @@ Title like "Our 2026 Season Recap: Graduations, Block Parties and Water Slides".
 - One idea per section; the first sentence under each heading answers it directly.
 - Use specific numbers (feet, ages, kid counts, hours) and New Jersey place names only when true.
 - Link internally: the featured unit (/inflatables/<slug>), related units, /party-packages, /faqs or /contact. Use descriptive link text, not "click here".
-- meta_title <= 60 characters (defaults to the title). meta_description 120-160 characters (defaults to summary).
+- meta_title is the full search title, used exactly as written (<= 60 characters; defaults to the title + " | Jersey Jumpy"). meta_description 120-160 characters (defaults to summary).
 - Every photo needs alt text: describe what's happening in under 125 characters, no "image of". Captions are optional and can add context.
 - 600-1,200 words for features and recaps; 400+ for tips.
 - No "#" (h1) in the body. Start sections at "##", sub-sections at "###".

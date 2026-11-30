@@ -196,7 +196,7 @@ const postFields = {
     .nullable()
     .describe("Slug or id of the featured unit (adds the at-a-glance card). Required for jumpy-of-the-month."),
   author_name: z.string().describe('Byline, e.g. "Joe". Defaults to "Jersey Jumpy".'),
-  meta_title: z.string().describe("Search result title if different from the title (<= 60 characters)."),
+  meta_title: z.string().describe('Full search result title, used exactly as written (<= 60 characters). If empty, the title plus " | Jersey Jumpy" is used.'),
   meta_description: z.string().describe("Search result description, 120-160 characters. Defaults to the summary."),
 };
 
