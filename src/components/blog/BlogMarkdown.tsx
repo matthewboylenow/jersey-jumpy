@@ -114,7 +114,12 @@ function ImageBlock(props: Record<string, unknown>) {
         src={d.src}
         alt={d.alt ?? ""}
         sizes={floated ? SIZE_HINTS.float : SIZE_HINTS[size]}
-        className="w-full rounded-2xl shadow-card"
+        // Tall phone photos are capped to the screen height and centered so a
+        // 9:16 shot doesn't fill several screens at full text width.
+        className={cn(
+          "rounded-2xl shadow-card",
+          floated ? "w-full" : "block w-auto max-w-full max-h-[80vh] mx-auto"
+        )}
       />
       <Caption>{d.caption}</Caption>
     </figure>
