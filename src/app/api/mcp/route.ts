@@ -3,7 +3,7 @@ import { MCP_SCOPE, CORS_HEADERS, getOrigin, verifyAccessToken } from "@/lib/oau
 import { createBlogMcpServer } from "@/lib/mcp/server";
 
 // Remote MCP endpoint for the Claude connector ("Add custom connector" with
-// https://jerseyjumpy.com/api/mcp). Stateless: each request gets a fresh
+// https://www.jerseyjumpy.com/api/mcp). Stateless: each request gets a fresh
 // server, so it runs fine on serverless.
 
 export const runtime = "nodejs";

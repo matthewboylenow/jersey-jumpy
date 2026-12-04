@@ -173,3 +173,10 @@ We carry comprehensive general liability insurance to protect you and your guest
 - Wide selection of bounce houses, slides, combos, and obstacle courses
 - Party packages available for larger events
 - Custom packages available upon request
+
+## Blog
+
+The Jersey Jumpy blog (https://jerseyjumpy.com/blog) has season recaps, a monthly "Jumpy of the Month" spotlight on one inflatable (real party photos, how much space it needs, and tips tied to what's happening in New Jersey that month), and party planning tips.
+
+- Full text of every published post in markdown: https://jerseyjumpy.com/api/content/blog
+- RSS feed: https://jerseyjumpy.com/blog/feed.xml

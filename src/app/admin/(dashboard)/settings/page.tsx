@@ -50,7 +50,7 @@ export default async function SettingsPage() {
           <h2 className="text-lg font-semibold text-slate-900">Claude connections</h2>
           <p className="text-sm text-slate-500 mt-1">
             Apps approved to manage the blog through the Claude connector
-            (https://jerseyjumpy.com/api/mcp).
+            (https://www.jerseyjumpy.com/api/mcp).
           </p>
         </div>
         <ConnectionsList

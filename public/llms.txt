@@ -18,6 +18,8 @@
 - [Contact & Book](https://jerseyjumpy.com/contact): Request a quote with your party date, time, location, and preferred inflatable
 - [Safety Policies](https://jerseyjumpy.com/policies): Rules, loss of power procedures, rain and wind policies
 - [Certifications](https://jerseyjumpy.com/certifications): NJ Department of Community Affairs approved, SIOTO certified
+- [Blog](https://jerseyjumpy.com/blog): Season recaps, a monthly "Jumpy of the Month" spotlight with real party photos and space needs, and New Jersey party planning tips
 
 ## Detailed Content
 - [Full Site Content for AI](https://jerseyjumpy.com/llms-full.txt): Complete detailed content in markdown format
+- [Blog Posts for AI](https://jerseyjumpy.com/api/content/blog): Full text of every published blog post in markdown

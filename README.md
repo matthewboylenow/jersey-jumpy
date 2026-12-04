@@ -99,11 +99,11 @@ and `::button`. Syntax lives in `src/lib/blog-directives.ts`, the full reference
 
 ### Claude connector (MCP)
 
-`https://jerseyjumpy.com/api/mcp` is a remote MCP server so Claude can write, lay out,
+`https://www.jerseyjumpy.com/api/mcp` is a remote MCP server so Claude can write, lay out,
 validate and schedule posts, and handle photos.
 
 - **Connect:** in Claude, Settings > Connectors > Add custom connector, URL
-  `https://jerseyjumpy.com/api/mcp`. Claude opens a sign-in page; log in with an admin
+  `https://www.jerseyjumpy.com/api/mcp`. Claude opens a sign-in page; log in with an admin
   account and click Allow. Disconnect any time under Admin > Settings > Claude connections.
 - **Auth:** OAuth 2.1 with dynamic client registration and PKCE (`src/lib/oauth.ts`,
   `/.well-known/*`, `/api/oauth/*`, `/oauth/authorize`). Tokens are stored hashed; access
