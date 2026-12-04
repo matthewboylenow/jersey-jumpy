@@ -4,6 +4,9 @@ import { inflatables, faqs, partyPackages } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { formatPrice } from "@/lib/utils";
 import { getInflatableCategories } from "@/lib/categories";
+import { getLivePosts, isBlogPublic } from "@/lib/blog-server";
+import { POST_TYPE_LABELS, formatPostDate, getPostUrl } from "@/lib/blog";
+import { directivesToMarkdown } from "@/lib/blog-directives";
 
 interface PackageItem {
   quantity: number;
@@ -165,6 +168,35 @@ async function getPackagesMarkdown(): Promise<string> {
   return md;
 }
 
+// Full text of every live post, for AI assistants (see /llms.txt).
+async function getBlogMarkdown(): Promise<string | null> {
+  if (!(await isBlogPublic())) return null;
+  const posts = await getLivePosts();
+
+  let md = "# Jersey Jumpy Blog\n\n";
+  md +=
+    "Party tips, a monthly Jumpy of the Month spotlight and season recaps from Jersey Jumpy, a family-owned bounce house rental company serving New Jersey.\n\n";
+
+  for (const post of posts) {
+    md += `## ${post.title}\n\n`;
+    md += `- **Type:** ${POST_TYPE_LABELS[post.postType] ?? "Blog"}\n`;
+    if (post.publishAt) md += `- **Published:** ${formatPostDate(post.publishAt)}\n`;
+    md += `- **URL:** ${getPostUrl(post.slug)}\n\n`;
+    if (post.summary) md += `${post.summary}\n\n`;
+    // Push the post's own headings down a level so they nest under its title.
+    if (post.content) {
+      md += `${directivesToMarkdown(post.content).replace(/^(#{1,5}) /gm, "#$1 ")}\n\n`;
+    }
+    if (post.seasonalTip) md += `**Tip:** ${post.seasonalTip}\n\n`;
+    for (const faq of post.faqs ?? []) {
+      md += `**Q: ${faq.question}**\n${faq.answer}\n\n`;
+    }
+    md += "---\n\n";
+  }
+
+  return md;
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ page: string }> }
@@ -187,6 +219,14 @@ export async function GET(
       case "packages":
         content = await getPackagesMarkdown();
         break;
+      case "blog": {
+        const blog = await getBlogMarkdown();
+        if (blog === null) {
+          return NextResponse.json({ error: "Page not found" }, { status: 404 });
+        }
+        content = blog;
+        break;
+      }
       default:
         return NextResponse.json({ error: "Page not found" }, { status: 404 });
     }

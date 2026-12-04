@@ -43,6 +43,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Blog preview links are for reviewers only, never search results.
+        source: "/blog/preview/:token*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/upload/:token*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

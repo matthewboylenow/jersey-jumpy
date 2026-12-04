@@ -19,6 +19,7 @@ import {
   Users,
   Settings,
   X,
+  Newspaper,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +45,7 @@ const navItems = [
   { label: "Packages", href: "/admin/packages", icon: Package },
   { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquare },
   { label: "FAQs", href: "/admin/faqs", icon: HelpCircle },
+  { label: "Blog", href: "/admin/blog", icon: Newspaper },
   { label: "Inquiries", href: "/admin/inquiries", icon: Mail },
   { label: "Users", href: "/admin/users", icon: Users },
   { label: "Settings", href: "/admin/settings", icon: Settings },

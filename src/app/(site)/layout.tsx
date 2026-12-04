@@ -1,16 +1,20 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getSettings } from "@/lib/settings";
+import { isBlogEnabled } from "@/lib/blog";
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const showBlog = isBlogEnabled(await getSettings());
+
   return (
     <>
-      <Header />
+      <Header showBlog={showBlog} />
       <main className="min-h-screen">{children}</main>
-      <Footer />
+      <Footer showBlog={showBlog} />
     </>
   );
 }

@@ -26,7 +26,15 @@ const socialLinks = [
   { href: "https://www.instagram.com/jerseyjumpy/", icon: Instagram, label: "Instagram" },
 ];
 
-export function Footer() {
+interface FooterProps {
+  showBlog?: boolean;
+}
+
+export function Footer({ showBlog = false }: FooterProps) {
+  const companyLinks = showBlog
+    ? [...footerLinks.company, { href: "/blog", label: "Blog" }]
+    : footerLinks.company;
+
   return (
     <footer className="relative">
       {/* Wave Divider */}
@@ -127,7 +135,7 @@ export function Footer() {
             <div>
               <h3 className="font-display font-bold text-lg mb-4">Company</h3>
               <ul className="space-y-2">
-                {footerLinks.company.map((link) => (
+                {companyLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}

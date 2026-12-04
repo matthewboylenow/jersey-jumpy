@@ -25,7 +25,7 @@ import {
 interface GenericActionsProps {
   id: number;
   isActive: boolean;
-  entityType: "packages" | "testimonials" | "faqs" | "inquiries";
+  entityType: "packages" | "testimonials" | "faqs" | "inquiries" | "blog";
   showToggle?: boolean;
 }
 

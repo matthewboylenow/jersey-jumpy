@@ -10,7 +10,8 @@ import {
   ACCEPTED_VIDEO_TYPES,
   MAX_IMAGE_SIZE,
   MAX_VIDEO_SIZE,
-} from "@/lib/blob";
+} from "@/lib/upload-rules";
+import { uploadMediaFile } from "@/lib/upload-client";
 
 interface MediaUploadProps {
   value?: string;
@@ -30,6 +31,7 @@ export function MediaUpload({
   className,
 }: MediaUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -48,24 +50,11 @@ export function MediaUpload({
     async (file: File) => {
       setError(null);
       setUploading(true);
+      setProgress(0);
 
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("type", type);
-
-        const response = await fetch("/api/admin/upload", {
-          method: "POST",
-          body: formData,
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Upload failed");
-        }
-
-        onChange(data.url);
+        // Goes straight from the browser to storage (no 4.5 MB limit).
+        onChange(await uploadMediaFile(file, type, setProgress));
       } catch (err) {
         setError(err instanceof Error ? err.message : "Upload failed");
       } finally {
@@ -216,7 +205,7 @@ export function MediaUpload({
           {uploading ? (
             <div className="flex flex-col items-center gap-2">
               <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
-              <p className="text-sm text-slate-600">Uploading...</p>
+              <p className="text-sm text-slate-600">Uploading... {progress > 0 && `${progress}%`}</p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2">
